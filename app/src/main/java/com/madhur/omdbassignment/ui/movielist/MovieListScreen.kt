@@ -175,8 +175,8 @@ fun MovieListScreen(
                             )
                         }
 
-                        // Loading indicator at the bottom
-                        if (uiState.isLoading) {
+                        // Loading indicator at the bottom (only for pagination, not initial load)
+                        if (uiState.isLoading && uiState.movies.isNotEmpty()) {
                             item {
                                 Box(
                                     modifier = Modifier

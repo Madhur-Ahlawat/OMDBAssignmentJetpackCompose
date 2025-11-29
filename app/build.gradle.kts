@@ -60,11 +60,10 @@ dependencies {
 
     // Retrofit & Networking
     implementation(libs.retrofit)
-    implementation(libs.retrofit.moshi)
+    implementation(libs.retrofit.gson)
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging)
-    implementation(libs.moshi)
-    implementation(libs.moshi.kotlin)
+    implementation(libs.gson)
 
     // Coil for image loading
     implementation(libs.coil.compose)
