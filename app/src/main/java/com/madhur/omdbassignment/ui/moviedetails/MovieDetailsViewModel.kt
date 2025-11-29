@@ -1,6 +1,5 @@
 package com.madhur.omdbassignment.ui.moviedetails
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.madhur.omdbassignment.data.model.MovieDetails
@@ -24,22 +23,20 @@ data class MovieDetailsUiState(
 
 @HiltViewModel
 class MovieDetailsViewModel @Inject constructor(
-    private val movieRepository: MovieRepository,
-    savedStateHandle: SavedStateHandle
+    private val movieRepository: MovieRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MovieDetailsUiState())
     val uiState: StateFlow<MovieDetailsUiState> = _uiState.asStateFlow()
 
-    private val imdbId: String = savedStateHandle.get<String>("imdbId") ?: ""
+    private var currentImdbId: String = ""
 
-    init {
-        if (imdbId.isNotEmpty()) {
-            loadMovieDetails()
+    fun loadMovieDetails(imdbId: String) {
+        if (imdbId == currentImdbId && _uiState.value.movieDetails != null) {
+            return // Already loaded
         }
-    }
-
-    private fun loadMovieDetails() {
+        currentImdbId = imdbId
+        
         viewModelScope.launch {
             movieRepository.getMovieDetails(imdbId).collect { result ->
                 when (result) {
@@ -68,7 +65,9 @@ class MovieDetailsViewModel @Inject constructor(
     }
 
     fun retry() {
-        loadMovieDetails()
+        if (currentImdbId.isNotEmpty()) {
+            currentImdbId = "" // Reset to force reload
+            loadMovieDetails(currentImdbId)
+        }
     }
 }
-

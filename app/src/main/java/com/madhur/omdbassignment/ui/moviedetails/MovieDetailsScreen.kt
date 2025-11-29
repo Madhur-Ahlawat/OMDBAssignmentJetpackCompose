@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -53,10 +54,16 @@ import com.madhur.omdbassignment.data.model.MovieDetails
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovieDetailsScreen(
+    imdbId: String,
     onBackClick: () -> Unit,
     viewModel: MovieDetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    // Load movie details when imdbId changes
+    LaunchedEffect(imdbId) {
+        viewModel.loadMovieDetails(imdbId)
+    }
 
     Scaffold(
         topBar = {
@@ -101,7 +108,7 @@ fun MovieDetailsScreen(
                 uiState.error != null -> {
                     ErrorContent(
                         message = uiState.error!!,
-                        onRetry = viewModel::retry
+                        onRetry = { viewModel.loadMovieDetails(imdbId) }
                     )
                 }
                 uiState.movieDetails != null -> {
@@ -456,4 +463,3 @@ fun ErrorContent(
         }
     }
 }
-
