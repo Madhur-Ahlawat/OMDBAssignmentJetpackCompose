@@ -1,7 +1,6 @@
 package com.madhur.omdbassignment.data.repository
 
 import com.madhur.omdbassignment.data.api.OmdbApiService
-import com.madhur.omdbassignment.data.local.ApiKeyManager
 import com.madhur.omdbassignment.data.model.MovieDetails
 import com.madhur.omdbassignment.data.model.MovieItem
 import kotlinx.coroutines.flow.Flow
@@ -23,24 +22,20 @@ sealed class Result<out T> {
  */
 @Singleton
 class MovieRepository @Inject constructor(
-    private val apiService: OmdbApiService,
-    private val apiKeyManager: ApiKeyManager
+    private val apiService: OmdbApiService
 ) {
+    companion object {
+        private const val API_KEY = "5ef16d1"
+    }
+
     /**
      * Search for movies with the given query
      */
     fun searchMovies(query: String, page: Int = 1): Flow<Result<List<MovieItem>>> = flow {
         emit(Result.Loading)
-        
-        val apiKey = apiKeyManager.getApiKey()
-        if (apiKey.isNullOrBlank()) {
-            emit(Result.Error("API key not configured. Please add your OMDB API key in settings."))
-            return@flow
-        }
-        
         try {
             val response = apiService.searchMovies(
-                apiKey = apiKey,
+                apiKey = API_KEY,
                 searchQuery = query,
                 page = page
             )
@@ -60,16 +55,9 @@ class MovieRepository @Inject constructor(
      */
     fun getMovieDetails(imdbId: String): Flow<Result<MovieDetails>> = flow {
         emit(Result.Loading)
-        
-        val apiKey = apiKeyManager.getApiKey()
-        if (apiKey.isNullOrBlank()) {
-            emit(Result.Error("API key not configured. Please add your OMDB API key in settings."))
-            return@flow
-        }
-        
         try {
             val response = apiService.getMovieDetails(
-                apiKey = apiKey,
+                apiKey = API_KEY,
                 imdbId = imdbId
             )
             

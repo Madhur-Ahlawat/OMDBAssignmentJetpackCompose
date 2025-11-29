@@ -22,15 +22,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -61,7 +56,6 @@ import com.madhur.omdbassignment.data.model.MovieItem
 @Composable
 fun MovieListScreen(
     onMovieClick: (String) -> Unit,
-    onSettingsClick: () -> Unit,
     viewModel: MovieListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -105,38 +99,18 @@ fun MovieListScreen(
                     .padding(horizontal = 20.dp, vertical = 24.dp)
             ) {
                 Column {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "🎬 Movie Search",
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "Discover movies from OMDB",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFF8B949E)
-                            )
-                        }
-                        
-                        IconButton(
-                            onClick = onSettingsClick
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Settings",
-                                tint = Color(0xFF8B949E),
-                                modifier = Modifier.size(28.dp)
-                            )
-                        }
-                    }
-                    
+                    Text(
+                        text = "🎬 Movie Search",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Discover movies from OMDB",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color(0xFF8B949E)
+                    )
                     Spacer(modifier = Modifier.height(20.dp))
                     
                     // Search TextField
@@ -179,23 +153,10 @@ fun MovieListScreen(
                 }
             }
 
-            // API Key Warning Banner
-            if (!uiState.hasApiKey) {
-                ApiKeyBanner(onSettingsClick = onSettingsClick)
-            }
-
             // Content
             when {
                 uiState.movies.isEmpty() && !uiState.isLoading && uiState.error == null -> {
-                    EmptyState(
-                        message = if (!uiState.hasApiKey) {
-                            "Configure your API key to search movies"
-                        } else if (uiState.searchQuery.isEmpty()) {
-                            "Start searching for movies"
-                        } else {
-                            "No movies found"
-                        }
-                    )
+                    EmptyState(message = if (uiState.searchQuery.isEmpty()) "Start searching for movies" else "No movies found")
                 }
                 else -> {
                     LazyColumn(
@@ -254,10 +215,7 @@ fun MovieListScreen(
 
             // Full screen error state
             if (uiState.error != null && uiState.movies.isEmpty() && !uiState.isLoading) {
-                ErrorState(
-                    message = uiState.error!!,
-                    onSettingsClick = if (uiState.error?.contains("API key") == true) onSettingsClick else null
-                )
+                ErrorState(message = uiState.error!!)
             }
         }
 
@@ -272,56 +230,6 @@ fun MovieListScreen(
                     modifier = Modifier.size(48.dp)
                 )
             }
-        }
-    }
-}
-
-@Composable
-fun ApiKeyBanner(
-    onSettingsClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .clickable(onClick = onSettingsClick),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFFFD700).copy(alpha = 0.15f)
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.Warning,
-                contentDescription = null,
-                tint = Color(0xFFFFD700),
-                modifier = Modifier.size(24.dp)
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "API Key Required",
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFFFFD700)
-                )
-                Text(
-                    text = "Tap to configure your OMDB API key",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF8B949E)
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.Settings,
-                contentDescription = null,
-                tint = Color(0xFFFFD700),
-                modifier = Modifier.size(20.dp)
-            )
         }
     }
 }
@@ -433,10 +341,7 @@ fun EmptyState(message: String) {
 }
 
 @Composable
-fun ErrorState(
-    message: String,
-    onSettingsClick: (() -> Unit)? = null
-) {
+fun ErrorState(message: String) {
     Box(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
@@ -456,28 +361,6 @@ fun ErrorState(
                 color = Color(0xFFF85149),
                 textAlign = TextAlign.Center
             )
-            
-            if (onSettingsClick != null) {
-                Spacer(modifier = Modifier.height(24.dp))
-                Button(
-                    onClick = onSettingsClick,
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF238636)
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Settings,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Configure API Key",
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
-                }
-            }
         }
     }
 }

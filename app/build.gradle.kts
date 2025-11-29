@@ -38,7 +38,6 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 }
 
@@ -69,9 +68,6 @@ dependencies {
 
     // Coil for image loading
     implementation(libs.coil.compose)
-
-    // Security - Encrypted SharedPreferences
-    implementation(libs.androidx.security.crypto)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

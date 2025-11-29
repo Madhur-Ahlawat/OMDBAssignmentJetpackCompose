@@ -2,7 +2,6 @@ package com.madhur.omdbassignment.ui.movielist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.madhur.omdbassignment.data.local.ApiKeyManager
 import com.madhur.omdbassignment.data.model.MovieItem
 import com.madhur.omdbassignment.data.repository.MovieRepository
 import com.madhur.omdbassignment.data.repository.Result
@@ -28,15 +27,13 @@ data class MovieListUiState(
     val error: String? = null,
     val searchQuery: String = "",
     val currentPage: Int = 1,
-    val hasMorePages: Boolean = true,
-    val hasApiKey: Boolean = false
+    val hasMorePages: Boolean = true
 )
 
 @OptIn(FlowPreview::class)
 @HiltViewModel
 class MovieListViewModel @Inject constructor(
-    private val movieRepository: MovieRepository,
-    private val apiKeyManager: ApiKeyManager
+    private val movieRepository: MovieRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MovieListUiState())
@@ -45,16 +42,6 @@ class MovieListViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
 
     init {
-        // Check API key status
-        updateApiKeyStatus()
-        
-        // Observe API key changes
-        apiKeyManager.apiKeyState
-            .onEach { 
-                updateApiKeyStatus()
-            }
-            .launchIn(viewModelScope)
-        
         // Debounce search queries to avoid too many API calls
         _searchQuery
             .debounce(500)
@@ -64,12 +51,6 @@ class MovieListViewModel @Inject constructor(
                 searchMovies(query, 1)
             }
             .launchIn(viewModelScope)
-    }
-
-    private fun updateApiKeyStatus() {
-        _uiState.value = _uiState.value.copy(
-            hasApiKey = apiKeyManager.hasApiKey()
-        )
     }
 
     /**
