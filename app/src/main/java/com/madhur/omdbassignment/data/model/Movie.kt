@@ -2,9 +2,6 @@ package com.madhur.omdbassignment.data.model
 
 import com.google.gson.annotations.SerializedName
 
-/**
- * Response model for movie search API
- */
 data class MovieSearchResponse(
     @SerializedName("Search") val movies: List<MovieItem>? = null,
     @SerializedName("totalResults") val totalResults: String? = null,
@@ -12,9 +9,6 @@ data class MovieSearchResponse(
     @SerializedName("Error") val error: String? = null
 )
 
-/**
- * Individual movie item from search results
- */
 data class MovieItem(
     @SerializedName("Title") val title: String,
     @SerializedName("Year") val year: String,
@@ -23,9 +17,6 @@ data class MovieItem(
     @SerializedName("Poster") val poster: String
 )
 
-/**
- * Detailed movie information from single movie API
- */
 data class MovieDetails(
     @SerializedName("Title") val title: String,
     @SerializedName("Year") val year: String,

@@ -15,9 +15,6 @@ import com.madhur.omdbassignment.ui.movielist.MovieListScreen
 import com.madhur.omdbassignment.ui.theme.OMDBAssignmentTheme
 import dagger.hilt.android.AndroidEntryPoint
 
-/**
- * Sealed class representing app screens
- */
 sealed class Screen {
     data object MovieList : Screen()
     data class MovieDetails(val imdbId: String) : Screen()
@@ -40,7 +37,6 @@ class MainActivity : ComponentActivity() {
 fun AppContent() {
     var currentScreen: Screen by rememberSaveable { mutableStateOf(Screen.MovieList) }
 
-    // Handle back press
     BackHandler(enabled = currentScreen !is Screen.MovieList) {
         currentScreen = Screen.MovieList
     }

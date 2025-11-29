@@ -8,18 +8,12 @@ import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/**
- * Result wrapper for API responses
- */
 sealed class Result<out T> {
     data class Success<T>(val data: T) : Result<T>()
     data class Error(val message: String) : Result<Nothing>()
     data object Loading : Result<Nothing>()
 }
 
-/**
- * Repository for movie data operations
- */
 @Singleton
 class MovieRepository @Inject constructor(
     private val apiService: OmdbApiService
@@ -28,9 +22,6 @@ class MovieRepository @Inject constructor(
         private const val API_KEY = "5ef16d1"
     }
 
-    /**
-     * Search for movies with the given query
-     */
     fun searchMovies(query: String, page: Int = 1): Flow<Result<List<MovieItem>>> = flow {
         emit(Result.Loading)
         try {
@@ -39,7 +30,6 @@ class MovieRepository @Inject constructor(
                 searchQuery = query,
                 page = page
             )
-            
             if (response.response == "True" && response.movies != null) {
                 emit(Result.Success(response.movies))
             } else {
@@ -50,9 +40,6 @@ class MovieRepository @Inject constructor(
         }
     }
 
-    /**
-     * Get detailed information about a specific movie
-     */
     fun getMovieDetails(imdbId: String): Flow<Result<MovieDetails>> = flow {
         emit(Result.Loading)
         try {
@@ -60,7 +47,6 @@ class MovieRepository @Inject constructor(
                 apiKey = API_KEY,
                 imdbId = imdbId
             )
-            
             if (response.response == "True") {
                 emit(Result.Success(response))
             } else {

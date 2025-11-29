@@ -12,9 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * UI State for Movie Details Screen
- */
 data class MovieDetailsUiState(
     val movieDetails: MovieDetails? = null,
     val isLoading: Boolean = false,
@@ -33,10 +30,9 @@ class MovieDetailsViewModel @Inject constructor(
 
     fun loadMovieDetails(imdbId: String) {
         if (imdbId == currentImdbId && _uiState.value.movieDetails != null) {
-            return // Already loaded
+            return
         }
         currentImdbId = imdbId
-        
         viewModelScope.launch {
             movieRepository.getMovieDetails(imdbId).collect { result ->
                 when (result) {
@@ -66,7 +62,7 @@ class MovieDetailsViewModel @Inject constructor(
 
     fun retry() {
         if (currentImdbId.isNotEmpty()) {
-            currentImdbId = "" // Reset to force reload
+            currentImdbId = ""
             loadMovieDetails(currentImdbId)
         }
     }

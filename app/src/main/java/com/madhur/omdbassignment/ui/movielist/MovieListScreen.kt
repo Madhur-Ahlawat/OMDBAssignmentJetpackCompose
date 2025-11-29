@@ -62,7 +62,6 @@ fun MovieListScreen(
     val listState = rememberLazyListState()
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Detect when user scrolls near the bottom to load more
     val shouldLoadMore by remember {
         derivedStateOf {
             val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
@@ -84,7 +83,6 @@ fun MovieListScreen(
         Column(
             modifier = Modifier.fillMaxSize()
         ) {
-            // Header
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -112,8 +110,6 @@ fun MovieListScreen(
                         color = Color(0xFF8B949E)
                     )
                     Spacer(modifier = Modifier.height(20.dp))
-                    
-                    // Search TextField
                     OutlinedTextField(
                         value = uiState.searchQuery,
                         onValueChange = viewModel::onSearchQueryChange,
@@ -153,7 +149,6 @@ fun MovieListScreen(
                 }
             }
 
-            // Content
             when {
                 uiState.movies.isEmpty() && !uiState.isLoading && uiState.error == null -> {
                     EmptyState(message = if (uiState.searchQuery.isEmpty()) "Start searching for movies" else "No movies found")
@@ -175,7 +170,6 @@ fun MovieListScreen(
                             )
                         }
 
-                        // Loading indicator at the bottom (only for pagination, not initial load)
                         if (uiState.isLoading && uiState.movies.isNotEmpty()) {
                             item {
                                 Box(
@@ -192,7 +186,6 @@ fun MovieListScreen(
                             }
                         }
 
-                        // Error at the bottom
                         if (uiState.error != null && uiState.movies.isNotEmpty()) {
                             item {
                                 Box(
@@ -213,13 +206,11 @@ fun MovieListScreen(
                 }
             }
 
-            // Full screen error state
             if (uiState.error != null && uiState.movies.isEmpty() && !uiState.isLoading) {
                 ErrorState(message = uiState.error!!)
             }
         }
 
-        // Full screen loading indicator
         if (uiState.isLoading && uiState.movies.isEmpty()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -254,7 +245,6 @@ fun MovieCard(
                 .fillMaxWidth()
                 .padding(12.dp)
         ) {
-            // Movie Poster
             AsyncImage(
                 model = movie.poster.takeIf { it != "N/A" } ?: "",
                 contentDescription = movie.title,
@@ -265,10 +255,7 @@ fun MovieCard(
                     .background(Color(0xFF21262D)),
                 contentScale = ContentScale.Crop
             )
-            
             Spacer(modifier = Modifier.width(16.dp))
-            
-            // Movie Info
             Column(
                 modifier = Modifier.weight(1f)
             ) {
@@ -280,10 +267,7 @@ fun MovieCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                
                 Spacer(modifier = Modifier.height(8.dp))
-                
-                // Year chip
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = Color(0xFF238636).copy(alpha = 0.2f)
@@ -295,10 +279,7 @@ fun MovieCard(
                         color = Color(0xFF3FB950)
                     )
                 }
-                
                 Spacer(modifier = Modifier.height(8.dp))
-                
-                // Type chip
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = Color(0xFF58A6FF).copy(alpha = 0.15f)

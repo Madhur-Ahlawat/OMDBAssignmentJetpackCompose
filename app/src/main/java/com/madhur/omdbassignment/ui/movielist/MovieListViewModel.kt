@@ -18,9 +18,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-/**
- * UI State for Movie List Screen
- */
 data class MovieListUiState(
     val movies: List<MovieItem> = emptyList(),
     val isLoading: Boolean = false,
@@ -42,7 +39,6 @@ class MovieListViewModel @Inject constructor(
     private val _searchQuery = MutableStateFlow("")
 
     init {
-        // Debounce search queries to avoid too many API calls
         _searchQuery
             .debounce(500)
             .distinctUntilChanged()
@@ -53,13 +49,9 @@ class MovieListViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
-    /**
-     * Update search query - debounced search
-     */
     fun onSearchQueryChange(query: String) {
         _uiState.value = _uiState.value.copy(searchQuery = query)
         _searchQuery.value = query
-        
         if (query.length < 3) {
             _uiState.value = _uiState.value.copy(
                 movies = emptyList(),
@@ -68,9 +60,6 @@ class MovieListViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Trigger immediate search
-     */
     fun onSearchSubmit() {
         val query = _uiState.value.searchQuery
         if (query.length >= 3) {
@@ -78,9 +67,6 @@ class MovieListViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Load next page of results
-     */
     fun loadNextPage() {
         val currentState = _uiState.value
         if (!currentState.isLoading && currentState.hasMorePages && currentState.searchQuery.length >= 3) {
@@ -124,9 +110,6 @@ class MovieListViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Clear error message
-     */
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null)
     }
