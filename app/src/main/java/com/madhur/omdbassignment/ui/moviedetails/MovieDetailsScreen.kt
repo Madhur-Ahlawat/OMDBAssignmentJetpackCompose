@@ -60,7 +60,6 @@ fun MovieDetailsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    // Load movie details when imdbId changes
     LaunchedEffect(imdbId) {
         viewModel.loadMovieDetails(imdbId)
     }
@@ -127,13 +126,11 @@ fun MovieDetailsContent(movie: MovieDetails) {
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        // Hero Section with Poster
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(320.dp)
         ) {
-            // Background gradient
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -146,14 +143,12 @@ fun MovieDetailsContent(movie: MovieDetails) {
                         )
                     )
             )
-            
             Row(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Poster
                 AsyncImage(
                     model = movie.poster?.takeIf { it != "N/A" } ?: "",
                     contentDescription = movie.title,
@@ -164,9 +159,7 @@ fun MovieDetailsContent(movie: MovieDetails) {
                         .background(Color(0xFF21262D)),
                     contentScale = ContentScale.Crop
                 )
-                
                 Spacer(modifier = Modifier.width(20.dp))
-                
                 Column(
                     modifier = Modifier.weight(1f)
                 ) {
@@ -176,10 +169,7 @@ fun MovieDetailsContent(movie: MovieDetails) {
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
-                    
                     Spacer(modifier = Modifier.height(8.dp))
-                    
-                    // Rating with star
                     if (movie.imdbRating != null && movie.imdbRating != "N/A") {
                         Row(
                             verticalAlignment = Alignment.CenterVertically
@@ -206,10 +196,7 @@ fun MovieDetailsContent(movie: MovieDetails) {
                             }
                         }
                     }
-                    
                     Spacer(modifier = Modifier.height(12.dp))
-                    
-                    // Info chips
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -227,12 +214,9 @@ fun MovieDetailsContent(movie: MovieDetails) {
                 }
             }
         }
-        
-        // Details Section
         Column(
             modifier = Modifier.padding(20.dp)
         ) {
-            // Genre
             if (movie.genre != null && movie.genre != "N/A") {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -244,14 +228,10 @@ fun MovieDetailsContent(movie: MovieDetails) {
                 }
                 Spacer(modifier = Modifier.height(24.dp))
             }
-            
-            // Plot
             if (movie.plot != null && movie.plot != "N/A") {
                 DetailSection(title = "Plot", content = movie.plot)
                 Spacer(modifier = Modifier.height(20.dp))
             }
-            
-            // Cast & Crew Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -273,10 +253,7 @@ fun MovieDetailsContent(movie: MovieDetails) {
                     }
                 }
             }
-            
             Spacer(modifier = Modifier.height(20.dp))
-            
-            // Additional Info Card
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -304,11 +281,8 @@ fun MovieDetailsContent(movie: MovieDetails) {
                     }
                 }
             }
-            
-            // Ratings Card
             if (!movie.ratings.isNullOrEmpty()) {
                 Spacer(modifier = Modifier.height(20.dp))
-                
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -326,7 +300,6 @@ fun MovieDetailsContent(movie: MovieDetails) {
                             color = Color(0xFF58A6FF)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        
                         movie.ratings.forEach { rating ->
                             Row(
                                 modifier = Modifier
@@ -350,7 +323,6 @@ fun MovieDetailsContent(movie: MovieDetails) {
                     }
                 }
             }
-            
             Spacer(modifier = Modifier.height(32.dp))
         }
     }
