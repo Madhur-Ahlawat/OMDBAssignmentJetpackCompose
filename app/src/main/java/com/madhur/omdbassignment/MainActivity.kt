@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            OMDBAssignmentTheme(dynamicColor = false) {
+            OMDBAssignmentTheme {
                 AppContent()
             }
         }
